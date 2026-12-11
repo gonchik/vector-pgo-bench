@@ -1,0 +1,10 @@
+# local work directories if WORKDIR is pointed inside the repo
+runs/
+data/
+bin/
+vector/
+state/
+*.iml
+.idea
+results/
+.DS_Store

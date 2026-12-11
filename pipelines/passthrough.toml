@@ -1,0 +1,13 @@
+# Control: no VRL at all. Measures the file source and the topology only.
+data_dir = "@DATA_DIR@"
+
+[sources.in]
+type = "file"
+include = ["@INPUT@"]
+read_from = "beginning"
+fingerprint.strategy = "device_and_inode"
+
+[sinks.out]
+type = "blackhole"
+inputs = ["in"]
+print_interval_secs = 0

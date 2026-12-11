@@ -1,0 +1,20 @@
+# CPU-bound: parse_syslog! on RFC 5424 lines.
+data_dir = "@DATA_DIR@"
+
+[sources.in]
+type = "file"
+include = ["@INPUT@"]
+read_from = "beginning"
+fingerprint.strategy = "device_and_inode"
+
+[transforms.parser]
+type = "remap"
+inputs = ["in"]
+source = '''
+. = parse_syslog!(.message)
+'''
+
+[sinks.out]
+type = "blackhole"
+inputs = ["parser"]
+print_interval_secs = 0

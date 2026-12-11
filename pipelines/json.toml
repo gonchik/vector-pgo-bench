@@ -1,0 +1,23 @@
+# CPU-bound: parse_json! plus a few typical field operations.
+data_dir = "@DATA_DIR@"
+
+[sources.in]
+type = "file"
+include = ["@INPUT@"]
+read_from = "beginning"
+fingerprint.strategy = "device_and_inode"
+
+[transforms.parser]
+type = "remap"
+inputs = ["in"]
+source = '''
+. = object!(parse_json!(.message))
+.level = upcase!(.level)
+.latency_s = to_float!(.latency_ms) / 1000.0
+del(.thread)
+'''
+
+[sinks.out]
+type = "blackhole"
+inputs = ["parser"]
+print_interval_secs = 0

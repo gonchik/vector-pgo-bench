@@ -1,0 +1,21 @@
+# Mixed: parse_regex! plus JSON encoding and disk writes in the sink.
+data_dir = "@DATA_DIR@"
+
+[sources.in]
+type = "file"
+include = ["@INPUT@"]
+read_from = "beginning"
+fingerprint.strategy = "device_and_inode"
+
+[transforms.parser]
+type = "remap"
+inputs = ["in"]
+source = '''
+.message = parse_regex!(.message, r'<(?P<level>[EWD]) (?P<thread>.+?) (?P<tag>[a-z.]+) (?P<datetime>[\d.]+ [\d:.]+) (?P<function>[\S]+) (?P<mess>.*) \(from (?P<file>[\S.]*) \+(?P<line>\d+)\)')
+'''
+
+[sinks.out]
+type = "file"
+inputs = ["parser"]
+path = "@OUTPUT@"
+encoding.codec = "json"

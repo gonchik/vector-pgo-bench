@@ -1,0 +1,20 @@
+# CPU-bound: one parse_regex! per event (the workload from vector#15631).
+data_dir = "@DATA_DIR@"
+
+[sources.in]
+type = "file"
+include = ["@INPUT@"]
+read_from = "beginning"
+fingerprint.strategy = "device_and_inode"
+
+[transforms.parser]
+type = "remap"
+inputs = ["in"]
+source = '''
+.message = parse_regex!(.message, r'<(?P<level>[EWD]) (?P<thread>.+?) (?P<tag>[a-z.]+) (?P<datetime>[\d.]+ [\d:.]+) (?P<function>[\S]+) (?P<mess>.*) \(from (?P<file>[\S.]*) \+(?P<line>\d+)\)')
+'''
+
+[sinks.out]
+type = "blackhole"
+inputs = ["parser"]
+print_interval_secs = 0
